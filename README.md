@@ -85,6 +85,7 @@ curl http://localhost:3000/api/products/low-stock
 ## Bağlantılar
 
 - Git Repository: https://github.com/gonulyarengokcul/stok-yonetimi
-- Kanban Board: _(Kanban panosu bağlantısı eklenecek)_
-- Cloud Application: _(Render yayını sonrası eklenecek)_
+- Kanban Board: https://github.com/users/gonulyarengokcul/projects/4
+- Cloud Application: https://stok-yonetimi.onrender.com (sağlık kontrolü: https://stok-yonetimi.onrender.com/health)
+- CI/CD (GitHub Actions): https://github.com/gonulyarengokcul/stok-yonetimi/actions
 - Mimari dokümanı: [docs/architecture.md](docs/architecture.md)
