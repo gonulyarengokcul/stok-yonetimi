@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: stok-yonetimi
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
