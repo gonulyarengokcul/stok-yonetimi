@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini E-Ticaret Stok Yönetimi</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+    h1 { font-size: 1.4rem; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .5rem; margin-bottom: 1rem; }
+    input, button { padding: .5rem; font-size: .95rem; }
+    button { cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #ddd; }
+    tr.low td { background: #fff3cd; }
+    #alert { padding: .75rem; margin-bottom: 1rem; border-radius: 6px; background: #fff3cd; display: none; }
+    #error { color: #b00020; min-height: 1.2rem; }
+  </style>
+</head>
+<body>
+  <h1>Mini E-Ticaret Stok Yönetimi</h1>
+  <div id="alert"></div>
+
+  <form id="add-form">
+    <input name="name" placeholder="Ürün adı" required>
+    <input name="sku" placeholder="SKU" required>
+    <input name="price" type="number" step="0.01" min="0" placeholder="Fiyat" required>
+    <input name="stock" type="number" min="0" placeholder="Stok" value="0">
+    <input name="low_stock_threshold" type="number" min="0" placeholder="Uyarı eşiği" value="5">
+    <button type="submit">Ürün Ekle</button>
+  </form>
+  <div id="error"></div>
+
+  <table>
+    <thead><tr><th>Ürün</th><th>SKU</th><th>Fiyat</th><th>Stok</th><th>İşlem</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <script>
+    const rows = document.getElementById('rows');
+    const errorBox = document.getElementById('error');
+    const alertBox = document.getElementById('alert');
+
+    async function api(url, options) {
+      const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...options });
+      if (res.status === 204) return null;
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Hata');
+      return data;
+    }
+
+    function btn(label, onClick) {
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.addEventListener('click', onClick);
+      return b;
+    }
+
+    async function load() {
+      const [products, low] = await Promise.all([api('/api/products'), api('/api/products/low-stock')]);
+
+      alertBox.style.display = low.count ? 'block' : 'none';
+      alertBox.textContent = low.count
+        ? `Düşük stok uyarısı: ${low.products.map((p) => `${p.name} (${p.stock})`).join(', ')}`
+        : '';
+
+      rows.replaceChildren();
+      for (const p of products) {
+        const tr = document.createElement('tr');
+        if (p.stock <= p.low_stock_threshold) tr.className = 'low';
+        for (const text of [p.name, p.sku, p.price.toFixed(2), String(p.stock)]) {
+          const td = document.createElement('td');
+          td.textContent = text; // textContent: XSS'e karşı güvenli
+          tr.appendChild(td);
+        }
+        const actions = document.createElement('td');
+        actions.append(
+          btn('+1', () => change(p.id, 1)),
+          btn('-1', () => change(p.id, -1)),
+          btn('Sil', () => remove(p.id))
+        );
+        tr.appendChild(actions);
+        rows.appendChild(tr);
+      }
+    }
+
+    async function change(id, delta) {
+      try {
+        errorBox.textContent = '';
+        await api(`/api/products/${id}/stock`, { method: 'PATCH', body: JSON.stringify({ delta }) });
+        await load();
+      } catch (e) { errorBox.textContent = e.message; }
+    }
+
+    async function remove(id) {
+      await api(`/api/products/${id}`, { method: 'DELETE' });
+      await load();
+    }
+
+    document.getElementById('add-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      try {
+        errorBox.textContent = '';
+        await api('/api/products', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: f.get('name'),
+            sku: f.get('sku'),
+            price: Number(f.get('price')),
+            stock: Number(f.get('stock') || 0),
+            low_stock_threshold: Number(f.get('low_stock_threshold') || 5),
+          }),
+        });
+        e.target.reset();
+        await load();
+      } catch (err) { errorBox.textContent = err.message; }
+    });
+
+    load();
+  </script>
+</body>
+</html>
