@@ -1,0 +1,39 @@
+YZM6443 - Cloud DevOps Dönem Projesi
+Proje: Mini E-Ticaret Stok Yönetimi
+Hazırlayan: Gönül Yaren Gökçül (2204040148)
+
+GitHub repository
+https://github.com/gonulyarengokcul/stok-yonetimi
+
+Kanban board
+https://github.com/users/gonulyarengokcul/projects/4
+
+Cloud application
+https://stok-yonetimi.onrender.com
+
+Product API
+https://stok-yonetimi.onrender.com/api/products
+
+Low-stock products API
+https://stok-yonetimi.onrender.com/api/products/low-stock
+
+Application/database health
+https://stok-yonetimi.onrender.com/health
+Verified 2026-12-24T00:33:11+00:00: HTTP 200; status=ok; database=up.
+
+Live sample data
+5 demo products; 1 low-stock item. Backup: Demo_Inventory_Backup.json
+
+Database details
+SQLite (better-sqlite3), default file ./data/stock.db, connected through DB_PATH. No separate public database URL exists; /health reports connectivity only. Render Free has no persistent disk configured, so file data may not survive restarts/deploys. No secrets/credentials are included.
+
+UI redesign
+Merged PR: https://github.com/gonulyarengokcul/stok-yonetimi/pull/31
+Successful tests, Docker smoke test and GHCR publish: https://github.com/gonulyarengokcul/stok-yonetimi/actions/runs/51472855908
+
+All GitHub Actions
+https://github.com/gonulyarengokcul/stok-yonetimi/actions
+Workflow
+https://github.com/gonulyarengokcul/stok-yonetimi/blob/main/.github/workflows/ci.yml
+GHCR
+https://github.com/gonulyarengokcul/stok-yonetimi/pkgs/container/stok-yonetimi
