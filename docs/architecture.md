@@ -80,4 +80,5 @@ feature/* branch ──► Pull Request ──► main
 - **CI:** her Pull Request ve `main` push'unda testler çalışır, ardından image build edilip container'ın `/health` cevabı kontrol edilir.
 - **CD:** `main`'e birleştirilen her değişiklikte image GitHub Container Registry'ye yayınlanır; Render aynı değişiklikte otomatik deploy eder.
 - **Kalıcılık notu:** SQLite dosyası container içindeki `/app/data` klasöründedir. Render'ın ücretsiz planında dosya sistemi kalıcı değildir; yeniden dağıtımda veriler sıfırlanır. Bu ders kapsamında demo için kabul edilmiştir. Kalıcılık gerekirse kalıcı disk (persistent disk) bağlanır.
+- **Başlangıç verisi:** Boş SQLite veritabanı başlatıldığında 5 demo ürün seed fonksiyonu tarafından otomatik eklenir; mevcut ürünler aynı SKU ile çoğaltılmaz.
 - **İzleme:** `/health` endpoint'i, morgan HTTP logları (Render Logs ekranından izlenir) ve Docker `HEALTHCHECK`.

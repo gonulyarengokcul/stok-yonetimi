@@ -90,6 +90,7 @@ curl http://localhost:3000/api/products/low-stock
 
 - Git Repository: https://github.com/gonulyarengokcul/stok-yonetimi
 - Kanban Board: https://github.com/users/gonulyarengokcul/projects/4
+- Canlı Demo Videosu: https://drive.google.com/file/d/1UDX2ApQQkZO4coMCAOTCOTqtQ_KfiJGu/view?usp=drive_link
 - Cloud Application: https://stok-yonetimi.onrender.com (sağlık kontrolü: https://stok-yonetimi.onrender.com/health)
 - Database status: https://stok-yonetimi.onrender.com/health
 - Product API: https://stok-yonetimi.onrender.com/api/products
