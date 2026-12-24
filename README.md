@@ -96,3 +96,7 @@ curl http://localhost:3000/api/products/low-stock
 - Low-stock products: https://stok-yonetimi.onrender.com/api/products/low-stock
 - CI/CD (GitHub Actions): https://github.com/gonulyarengokcul/stok-yonetimi/actions
 - Mimari dokümanı: [docs/architecture.md](docs/architecture.md)
+
+## Final Teslim Dosyaları
+
+Teslim raporu, sunum, kanıt arşivi, Kanban dışa aktarımları, kaynak kod arşivi ve demo veri yedeği [`docs/final-submission/`](docs/final-submission/) klasöründedir.
