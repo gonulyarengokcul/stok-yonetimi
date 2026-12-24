@@ -30,4 +30,31 @@ function createDb(dbPath = './data/stock.db') {
   return db;
 }
 
-module.exports = { createDb };
+const demoProducts = [
+  { name: 'Kablosuz Mouse (Demo)', sku: 'DEMO-MOUSE-01', price: 349.9, stock: 2, low_stock_threshold: 5 },
+  { name: 'Mekanik Klavye (Demo)', sku: 'DEMO-KEYBOARD-01', price: 1899, stock: 12, low_stock_threshold: 4 },
+  { name: 'Bluetooth Kulaklık (Demo)', sku: 'DEMO-HEADSET-01', price: 1249, stock: 7, low_stock_threshold: 3 },
+  { name: 'USB-C Çoklayıcı (Demo)', sku: 'DEMO-HUB-01', price: 899, stock: 5, low_stock_threshold: 2 },
+  { name: 'Laptop Standı (Demo)', sku: 'DEMO-STAND-01', price: 679, stock: 3, low_stock_threshold: 2 },
+];
+
+function seedDemoProducts(db) {
+  const insert = db.prepare(`
+    INSERT OR IGNORE INTO products
+      (name, sku, price, stock, low_stock_threshold)
+    VALUES (?, ?, ?, ?, ?)
+  `);
+
+  const count = db.prepare('SELECT COUNT(*) AS count FROM products').get().count;
+  if (count > 0) return count;
+
+  const seed = db.transaction((products) => {
+    for (const product of products) {
+      insert.run(product.name, product.sku, product.price, product.stock, product.low_stock_threshold);
+    }
+  });
+  seed(demoProducts);
+  return db.prepare('SELECT COUNT(*) AS count FROM products').get().count;
+}
+
+module.exports = { createDb, seedDemoProducts };

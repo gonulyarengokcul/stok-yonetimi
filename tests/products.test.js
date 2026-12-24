@@ -1,5 +1,5 @@
 const request = require('supertest');
-const { createDb } = require('../src/db');
+const { createDb, seedDemoProducts } = require('../src/db');
 const { createApp } = require('../src/app');
 
 let db;
@@ -13,6 +13,13 @@ beforeEach(() => {
 afterEach(() => db.close());
 
 const sample = { name: 'Kablosuz Mouse', sku: 'MS-001', price: 249.9, stock: 10, low_stock_threshold: 3 };
+
+describe('Demo ürün seed işlemi', () => {
+  test('boş veritabanını 5 demo ürünle doldurur ve tekrar çalıştığında ürünleri çoğaltmaz', () => {
+    expect(seedDemoProducts(db)).toBe(5);
+    expect(seedDemoProducts(db)).toBe(5);
+  });
+});
 
 describe('Ürün ekleme', () => {
   test('geçerli ürünü 201 ile kaydeder', async () => {
