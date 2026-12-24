@@ -3,120 +3,908 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mini E-Ticaret Stok Yönetimi</title>
+  <meta name="theme-color" content="#f4f7fb">
+  <title>Stok Yönetimi | Mini E-Ticaret</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #222; }
-    h1 { font-size: 1.4rem; }
-    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .5rem; margin-bottom: 1rem; }
-    input, button { padding: .5rem; font-size: .95rem; }
+    :root {
+      color-scheme: light;
+      --ink: #192b45;
+      --muted: #738198;
+      --line: #e7ecf3;
+      --surface: #ffffff;
+      --canvas: #f4f7fb;
+      --brand: #3659d9;
+      --brand-dark: #2847bc;
+      --brand-soft: #eef2ff;
+      --green: #16845b;
+      --green-soft: #e9f7f0;
+      --amber: #b86b12;
+      --amber-soft: #fff5e6;
+      --red: #b54747;
+      --shadow: 0 12px 32px rgba(27, 48, 84, .06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font: inherit; }
     button { cursor: pointer; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #ddd; }
-    tr.low td { background: #fff3cd; }
-    #alert { padding: .75rem; margin-bottom: 1rem; border-radius: 6px; background: #fff3cd; display: none; }
-    #error { color: #b00020; min-height: 1.2rem; }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid rgba(54, 89, 217, .22);
+      outline-offset: 2px;
+    }
+
+    .topbar {
+      height: 72px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner, .page {
+      width: min(1160px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    .topbar-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--brand);
+      color: white;
+      box-shadow: 0 7px 14px rgba(54, 89, 217, .22);
+    }
+
+    .brand-mark svg { width: 21px; height: 21px; }
+    .brand-name { margin: 0; font-size: 14px; font-weight: 750; letter-spacing: -.02em; }
+    .brand-caption { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+
+    .topbar-meta { display: flex; align-items: center; gap: 18px; }
+
+    .connection {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .connection-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #a6b1c2;
+    }
+
+    .connection.is-online .connection-dot { background: #25a46f; box-shadow: 0 0 0 3px #e6f6ee; }
+    .connection.is-offline .connection-dot { background: #d65b5b; box-shadow: 0 0 0 3px #fff0f0; }
+
+    .icon-button {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: white;
+      color: #58677d;
+      transition: background .15s ease, border-color .15s ease, transform .15s ease;
+    }
+
+    .icon-button:hover { transform: translateY(-1px); background: #f8faff; border-color: #ccd6ea; }
+    .icon-button svg { width: 16px; height: 16px; }
+
+    .page { padding: 34px 0 50px; }
+
+    .welcome {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 25px;
+    }
+
+    .eyebrow {
+      margin: 0 0 9px;
+      color: var(--brand);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(25px, 3vw, 32px);
+      line-height: 1.16;
+      letter-spacing: -.045em;
+    }
+
+    .welcome-copy { margin: 9px 0 0; color: var(--muted); font-size: 13px; }
+
+    .updated {
+      flex: 0 0 auto;
+      color: var(--muted);
+      font-size: 11px;
+      text-align: right;
+    }
+
+    .updated strong { display: block; margin-top: 5px; color: #42516a; font-size: 12px; font-weight: 650; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 17px;
+    }
+
+    .metric {
+      min-height: 114px;
+      padding: 17px 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: 0 3px 10px rgba(27, 48, 84, .025);
+    }
+
+    .metric-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .metric-label { color: var(--muted); font-size: 11px; font-weight: 600; }
+
+    .metric-icon {
+      width: 31px;
+      height: 31px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .metric-icon.green { background: var(--green-soft); color: var(--green); }
+    .metric-icon.amber { background: var(--amber-soft); color: var(--amber); }
+    .metric-value { margin-top: 11px; font-size: 23px; font-weight: 760; letter-spacing: -.04em; }
+    .metric-note { margin-top: 3px; color: #98a3b4; font-size: 10px; }
+
+    .alert {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 17px;
+      padding: 13px 16px;
+      border: 1px solid #f4dfbd;
+      border-radius: 12px;
+      background: #fffaf1;
+      color: #76501e;
+    }
+
+    .alert[hidden] { display: none; }
+
+    .alert-icon {
+      width: 31px;
+      height: 31px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: #ffedcf;
+      color: #ac6715;
+      font-weight: 800;
+    }
+
+    .alert-copy { min-width: 0; flex: 1; }
+    .alert-title { margin: 0; font-size: 12px; font-weight: 750; }
+    .alert-message { margin: 3px 0 0; color: #98754a; font-size: 11px; line-height: 1.5; }
+
+    .alert-count {
+      flex: 0 0 auto;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #fff0d7;
+      color: #9a5b10;
+      font-size: 10px;
+      font-weight: 750;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(285px, .9fr);
+      align-items: start;
+      gap: 16px;
+    }
+
+    .panel {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 20px 15px;
+      border-bottom: 1px solid #f0f2f6;
+    }
+
+    .panel-title { margin: 0; font-size: 14px; font-weight: 750; letter-spacing: -.02em; }
+    .panel-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+
+    .count-badge {
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: #f2f5fa;
+      color: #65748b;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .inventory-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 20px;
+    }
+
+    .search {
+      position: relative;
+      width: min(250px, 100%);
+    }
+
+    .search svg {
+      position: absolute;
+      top: 50%;
+      left: 11px;
+      width: 15px;
+      height: 15px;
+      color: #93a0b3;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .search input {
+      width: 100%;
+      height: 36px;
+      padding: 0 11px 0 34px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fbfcfe;
+      color: var(--ink);
+      font-size: 11px;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .search input::placeholder { color: #a1adbd; }
+    .search input:focus { border-color: #aab9f2; box-shadow: 0 0 0 3px rgba(54, 89, 217, .08); outline: 0; }
+    .result-count { color: #9aa5b4; font-size: 10px; white-space: nowrap; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+
+    thead { background: #fafbfd; }
+    th {
+      padding: 10px 13px;
+      border-top: 1px solid #f0f2f6;
+      border-bottom: 1px solid #edf0f5;
+      color: #8a97aa;
+      font-size: 9px;
+      font-weight: 750;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child { padding-left: 20px; }
+    th:last-child, td:last-child { padding-right: 20px; }
+
+    td {
+      padding: 13px;
+      border-bottom: 1px solid #f0f2f6;
+      color: #526078;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr { transition: background .15s ease; }
+    tbody tr:hover { background: #fbfcff; }
+    tbody tr.is-low { background: #fffdf8; }
+    tbody tr.is-low:hover { background: #fff9ed; }
+
+    .product-name { display: block; color: #263750; font-size: 11px; font-weight: 700; }
+    .product-id { display: block; margin-top: 3px; color: #a0aabb; font-size: 9px; }
+
+    .sku {
+      display: inline-block;
+      padding: 4px 6px;
+      border: 1px solid #edf0f5;
+      border-radius: 5px;
+      background: #f8f9fc;
+      color: #64728a;
+      font-size: 9px;
+      font-weight: 650;
+    }
+
+    .stock-number { color: #2c3d58; font-weight: 750; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 7px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .status-pill::before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; content: ""; }
+    .status-pill.low { background: var(--amber-soft); color: var(--amber); }
+
+    .actions { display: flex; align-items: center; gap: 5px; }
+
+    .action-button {
+      min-width: 28px;
+      height: 27px;
+      display: inline-grid;
+      place-items: center;
+      padding: 0 7px;
+      border: 1px solid #e8edf4;
+      border-radius: 7px;
+      background: white;
+      color: #62718a;
+      font-size: 10px;
+      font-weight: 700;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+    .action-button:hover:not(:disabled) { border-color: #cbd5ed; background: #f7f9ff; color: var(--brand); }
+    .action-button:disabled { cursor: not-allowed; opacity: .45; }
+    .action-button.delete:hover { border-color: #f1d1d1; background: #fff7f7; color: var(--red); }
+
+    .empty-state { padding: 34px 20px; color: var(--muted); text-align: center; }
+    .empty-state[hidden] { display: none; }
+    .empty-icon { width: 38px; height: 38px; display: grid; place-items: center; margin: 0 auto 10px; border-radius: 12px; background: var(--brand-soft); color: var(--brand); font-size: 17px; font-weight: 800; }
+    .empty-title { margin: 0; color: #43536d; font-size: 12px; font-weight: 750; }
+    .empty-copy { margin: 5px 0 0; font-size: 10px; }
+
+    .form-body { padding: 18px 20px 20px; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px 11px; }
+    .field { min-width: 0; }
+    .field.wide { grid-column: 1 / -1; }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      color: #596981;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .field input {
+      width: 100%;
+      height: 38px;
+      padding: 0 10px;
+      border: 1px solid #e5eaf1;
+      border-radius: 8px;
+      background: #fcfdff;
+      color: var(--ink);
+      font-size: 11px;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .field input::placeholder { color: #aab4c2; }
+    .field input:focus { border-color: #aab9f2; box-shadow: 0 0 0 3px rgba(54, 89, 217, .08); outline: 0; }
+
+    .primary-button {
+      width: 100%;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--brand);
+      color: white;
+      font-size: 11px;
+      font-weight: 750;
+      box-shadow: 0 5px 12px rgba(54, 89, 217, .17);
+      transition: background .15s ease, transform .15s ease, box-shadow .15s ease;
+    }
+
+    .primary-button:hover:not(:disabled) { transform: translateY(-1px); background: var(--brand-dark); box-shadow: 0 7px 15px rgba(54, 89, 217, .22); }
+    .primary-button:disabled { cursor: wait; opacity: .7; }
+    .primary-button svg { width: 15px; height: 15px; }
+
+    .form-note {
+      display: flex;
+      gap: 8px;
+      margin: 14px 0 0;
+      padding: 10px;
+      border-radius: 8px;
+      background: #f7f9fc;
+      color: #8290a3;
+      font-size: 9px;
+      line-height: 1.5;
+    }
+
+    .form-note strong { color: #63728a; }
+    .error {
+      margin: 12px 0 0;
+      color: var(--red);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .error[hidden] { display: none; }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 17px;
+      color: #9aa5b4;
+      font-size: 9px;
+    }
+
+    .footer a { color: #7182a0; text-decoration: none; }
+    .footer a:hover { color: var(--brand); text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: minmax(0, 1.35fr) minmax(260px, .9fr); }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      td, th { padding-right: 10px; padding-left: 10px; }
+      th:first-child, td:first-child { padding-left: 15px; }
+      th:last-child, td:last-child { padding-right: 15px; }
+    }
+
+    @media (max-width: 700px) {
+      .topbar { height: 64px; }
+      .topbar-inner, .page { width: min(100% - 30px, 560px); }
+      .brand-mark { width: 35px; height: 35px; }
+      .connection { font-size: 0; }
+      .connection-dot { width: 8px; height: 8px; }
+      .page { padding-top: 26px; }
+      .welcome { align-items: flex-start; margin-bottom: 19px; }
+      .updated { display: none; }
+      .metrics { gap: 9px; margin-bottom: 12px; }
+      .metric { min-height: 101px; padding: 13px; }
+      .metric-value { font-size: 20px; }
+      .workspace { grid-template-columns: 1fr; gap: 12px; }
+      .panel-head { padding: 15px; }
+      .inventory-toolbar { padding: 11px 15px; }
+      .table-wrap { margin: 0; }
+      table { min-width: 620px; }
+      .form-body { padding: 15px; }
+      .alert { align-items: flex-start; padding: 11px; }
+      .alert-count { margin-left: auto; }
+      .footer { flex-direction: column; gap: 6px; }
+    }
+
+    @media (max-width: 380px) {
+      .topbar-inner, .page { width: calc(100% - 24px); }
+      .metrics { gap: 7px; }
+      .metric { padding: 11px; }
+      .metric-label { font-size: 10px; }
+      .metric-value { font-size: 18px; }
+    }
   </style>
 </head>
 <body>
-  <h1>Mini E-Ticaret Stok Yönetimi</h1>
-  <div id="alert"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3.5 7 8.5-4 8.5 4v10L12 21l-8.5-4V7Z"></path>
+            <path d="m3.8 7.2 8.2 4 8.2-4M12 11.2V21"></path>
+          </svg>
+        </div>
+        <div>
+          <p class="brand-name">Mini E-Ticaret</p>
+          <p class="brand-caption">Stok yönetim paneli</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span id="connection-status" class="connection" role="status">
+          <span class="connection-dot"></span>
+          <span id="connection-label">Bağlantı kontrol ediliyor</span>
+        </span>
+        <button id="refresh-button" class="icon-button" type="button" aria-label="Verileri yenile" title="Verileri yenile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 7v5h-5M4 17v-5h5"></path>
+            <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
 
-  <form id="add-form">
-    <input name="name" placeholder="Ürün adı" required>
-    <input name="sku" placeholder="SKU" required>
-    <input name="price" type="number" step="0.01" min="0" placeholder="Fiyat" required>
-    <input name="stock" type="number" min="0" placeholder="Stok" value="0">
-    <input name="low_stock_threshold" type="number" min="0" placeholder="Uyarı eşiği" value="5">
-    <button type="submit">Ürün Ekle</button>
-  </form>
-  <div id="error"></div>
+  <main class="page">
+    <section class="welcome" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Envanter genel bakış</p>
+        <h1 id="page-title">Stokların, tek bakışta.</h1>
+        <p class="welcome-copy">Ürünlerini takip et, stok seviyelerini kolayca yönet.</p>
+      </div>
+      <div class="updated">
+        Son kontrol
+        <strong id="last-updated">—</strong>
+      </div>
+    </section>
 
-  <table>
-    <thead><tr><th>Ürün</th><th>SKU</th><th>Fiyat</th><th>Stok</th><th>İşlem</th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
+    <section class="metrics" aria-label="Stok özeti">
+      <article class="metric">
+        <div class="metric-top">
+          <span class="metric-label">Toplam ürün</span>
+          <span class="metric-icon" aria-hidden="true">#</span>
+        </div>
+        <div id="total-products" class="metric-value">—</div>
+        <div class="metric-note">Kayıtlı ürün çeşidi</div>
+      </article>
+      <article class="metric">
+        <div class="metric-top">
+          <span class="metric-label">Toplam stok</span>
+          <span class="metric-icon green" aria-hidden="true">↗</span>
+        </div>
+        <div id="total-stock" class="metric-value">—</div>
+        <div class="metric-note">Depodaki toplam adet</div>
+      </article>
+      <article class="metric">
+        <div class="metric-top">
+          <span class="metric-label">Düşük stok</span>
+          <span class="metric-icon amber" aria-hidden="true">!</span>
+        </div>
+        <div id="low-stock-total" class="metric-value">—</div>
+        <div class="metric-note">Takip gerektiren ürün</div>
+      </article>
+      <article class="metric">
+        <div class="metric-top">
+          <span class="metric-label">Stok değeri</span>
+          <span class="metric-icon" aria-hidden="true">₺</span>
+        </div>
+        <div id="inventory-value" class="metric-value">—</div>
+        <div class="metric-note">Mevcut stokların toplamı</div>
+      </article>
+    </section>
+
+    <section id="alert" class="alert" aria-live="polite" hidden>
+      <span class="alert-icon" aria-hidden="true">!</span>
+      <div class="alert-copy">
+        <p class="alert-title">Düşük stok uyarısı</p>
+        <p id="alert-message" class="alert-message"></p>
+      </div>
+      <span id="alert-count" class="alert-count"></span>
+    </section>
+
+    <div class="workspace">
+      <section class="panel" aria-labelledby="inventory-title">
+        <div class="panel-head">
+          <div>
+            <h2 id="inventory-title" class="panel-title">Ürün envanteri</h2>
+            <p class="panel-subtitle">Ürünlerini görüntüle ve stoklarını yönet.</p>
+          </div>
+          <span id="product-count" class="count-badge">0 ürün</span>
+        </div>
+        <div class="inventory-toolbar">
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="6.8"></circle>
+              <path d="m16 16 4.5 4.5"></path>
+            </svg>
+            <input id="search-input" type="search" placeholder="Ürün veya SKU ara..." autocomplete="off" aria-label="Ürün veya SKU ara">
+          </label>
+          <span id="result-count" class="result-count"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Ürün</th>
+                <th scope="col">SKU</th>
+                <th scope="col">Fiyat</th>
+                <th scope="col">Stok</th>
+                <th scope="col">Durum</th>
+                <th scope="col">İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div id="empty-state" class="empty-state" hidden>
+            <div class="empty-icon" aria-hidden="true">⌕</div>
+            <p id="empty-title" class="empty-title">Henüz ürün yok</p>
+            <p id="empty-copy" class="empty-copy">İlk ürününü sağdaki formu kullanarak ekleyebilirsin.</p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel" aria-labelledby="add-title">
+        <div class="panel-head">
+          <div>
+            <h2 id="add-title" class="panel-title">Yeni ürün ekle</h2>
+            <p class="panel-subtitle">Ürün bilgilerini girerek envantere ekle.</p>
+          </div>
+          <span class="count-badge">Yeni kayıt</span>
+        </div>
+        <div class="form-body">
+          <form id="add-form">
+            <div class="form-grid">
+              <div class="field wide">
+                <label for="product-name">Ürün adı</label>
+                <input id="product-name" name="name" type="text" placeholder="Örn. Kablosuz Mouse" required maxlength="120">
+              </div>
+              <div class="field wide">
+                <label for="product-sku">Stok kodu (SKU)</label>
+                <input id="product-sku" name="sku" type="text" placeholder="Örn. MS-001" required maxlength="60">
+              </div>
+              <div class="field">
+                <label for="product-price">Fiyat (₺)</label>
+                <input id="product-price" name="price" type="number" step="0.01" min="0" placeholder="0,00" required>
+              </div>
+              <div class="field">
+                <label for="product-stock">Stok adedi</label>
+                <input id="product-stock" name="stock" type="number" min="0" placeholder="0" value="0">
+              </div>
+              <div class="field wide">
+                <label for="product-threshold">Düşük stok uyarı eşiği</label>
+                <input id="product-threshold" name="low_stock_threshold" type="number" min="0" placeholder="5" value="5">
+              </div>
+            </div>
+            <button id="submit-button" class="primary-button" type="submit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14"></path>
+              </svg>
+              Ürünü envantere ekle
+            </button>
+            <p id="error" class="error" role="alert" hidden></p>
+          </form>
+          <p class="form-note"><strong>İpucu</strong><span>SKU her ürün için benzersiz olmalıdır. Stok, belirlediğin uyarı eşiğine indiğinde ürün işaretlenir.</span></p>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      <span>Mini E-Ticaret Stok Yönetimi</span>
+      <span><a href="https://github.com/gonulyarengokcul/stok-yonetimi" target="_blank" rel="noreferrer">GitHub deposu</a> · Stok takibi kolay ve anlaşılır.</span>
+    </footer>
+  </main>
 
   <script>
     const rows = document.getElementById('rows');
     const errorBox = document.getElementById('error');
     const alertBox = document.getElementById('alert');
+    const searchInput = document.getElementById('search-input');
+    const emptyState = document.getElementById('empty-state');
+    const currency = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
+    const number = new Intl.NumberFormat('tr-TR');
+    let products = [];
 
     async function api(url, options) {
-      const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...options });
-      if (res.status === 204) return null;
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Hata');
+      const response = await fetch(url, {
+        headers: { 'Content-Type': 'application/json' },
+        ...options,
+      });
+      if (response.status === 204) return null;
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'İstek tamamlanamadı.');
       return data;
     }
 
-    function btn(label, onClick) {
-      const b = document.createElement('button');
-      b.textContent = label;
-      b.addEventListener('click', onClick);
-      return b;
+    function setError(message = '') {
+      errorBox.textContent = message;
+      errorBox.hidden = !message;
+    }
+
+    function setConnection(isOnline) {
+      const status = document.getElementById('connection-status');
+      status.classList.toggle('is-online', isOnline);
+      status.classList.toggle('is-offline', !isOnline);
+      document.getElementById('connection-label').textContent = isOnline ? 'Veritabanı bağlı' : 'Bağlantı kurulamadı';
+    }
+
+    function createAction(label, accessibleLabel, onClick, extraClass = '', disabled = false) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `action-button ${extraClass}`.trim();
+      button.textContent = label;
+      button.setAttribute('aria-label', accessibleLabel);
+      button.disabled = disabled;
+      button.addEventListener('click', onClick);
+      return button;
+    }
+
+    function renderProducts() {
+      const query = searchInput.value.trim().toLocaleLowerCase('tr-TR');
+      const visibleProducts = products.filter((product) =>
+        `${product.name} ${product.sku}`.toLocaleLowerCase('tr-TR').includes(query)
+      );
+
+      rows.replaceChildren();
+      emptyState.hidden = visibleProducts.length > 0;
+      document.getElementById('empty-title').textContent = products.length ? 'Eşleşen ürün bulunamadı' : 'Henüz ürün yok';
+      document.getElementById('empty-copy').textContent = products.length
+        ? 'Farklı bir ürün adı veya stok kodu ile aramayı deneyebilirsin.'
+        : 'İlk ürününü sağdaki formu kullanarak ekleyebilirsin.';
+      document.getElementById('result-count').textContent = query
+        ? `${visibleProducts.length} sonuç`
+        : `${products.length} ürün listeleniyor`;
+
+      for (const product of visibleProducts) {
+        const isLow = product.stock <= product.low_stock_threshold;
+        const row = document.createElement('tr');
+        row.className = isLow ? 'is-low' : '';
+
+        const nameCell = document.createElement('td');
+        const name = document.createElement('span');
+        name.className = 'product-name';
+        name.textContent = product.name;
+        const id = document.createElement('span');
+        id.className = 'product-id';
+        id.textContent = `Ürün #${product.id}`;
+        nameCell.append(name, id);
+
+        const skuCell = document.createElement('td');
+        const sku = document.createElement('span');
+        sku.className = 'sku';
+        sku.textContent = product.sku;
+        skuCell.appendChild(sku);
+
+        const priceCell = document.createElement('td');
+        priceCell.textContent = currency.format(product.price);
+
+        const stockCell = document.createElement('td');
+        const stock = document.createElement('span');
+        stock.className = 'stock-number';
+        stock.textContent = number.format(product.stock);
+        stockCell.appendChild(stock);
+
+        const statusCell = document.createElement('td');
+        const status = document.createElement('span');
+        status.className = `status-pill${isLow ? ' low' : ''}`;
+        status.textContent = isLow ? 'Düşük stok' : 'Stokta';
+        statusCell.appendChild(status);
+
+        const actionCell = document.createElement('td');
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+        actions.append(
+          createAction('+1', `${product.name} stok miktarını artır`, () => change(product.id, 1)),
+          createAction('−1', `${product.name} stok miktarını azalt`, () => change(product.id, -1), '', product.stock === 0),
+          createAction('Sil', `${product.name} ürününü sil`, () => remove(product), 'delete')
+        );
+        actionCell.appendChild(actions);
+
+        row.append(nameCell, skuCell, priceCell, stockCell, statusCell, actionCell);
+        rows.appendChild(row);
+      }
+    }
+
+    function renderSummary(low) {
+      const units = products.reduce((sum, product) => sum + product.stock, 0);
+      const value = products.reduce((sum, product) => sum + product.price * product.stock, 0);
+      document.getElementById('total-products').textContent = number.format(products.length);
+      document.getElementById('total-stock').textContent = number.format(units);
+      document.getElementById('low-stock-total').textContent = number.format(low.count);
+      document.getElementById('inventory-value').textContent = currency.format(value);
+      document.getElementById('product-count').textContent = `${number.format(products.length)} ürün`;
+
+      alertBox.hidden = low.count === 0;
+      document.getElementById('alert-message').textContent = low.count
+        ? low.products.map((product) => `${product.name} (${product.stock} adet)`).join(', ')
+        : '';
+      document.getElementById('alert-count').textContent = `${low.count} ürün`;
     }
 
     async function load() {
-      const [products, low] = await Promise.all([api('/api/products'), api('/api/products/low-stock')]);
-
-      alertBox.style.display = low.count ? 'block' : 'none';
-      alertBox.textContent = low.count
-        ? `Düşük stok uyarısı: ${low.products.map((p) => `${p.name} (${p.stock})`).join(', ')}`
-        : '';
-
-      rows.replaceChildren();
-      for (const p of products) {
-        const tr = document.createElement('tr');
-        if (p.stock <= p.low_stock_threshold) tr.className = 'low';
-        for (const text of [p.name, p.sku, p.price.toFixed(2), String(p.stock)]) {
-          const td = document.createElement('td');
-          td.textContent = text; // textContent: XSS'e karşı güvenli
-          tr.appendChild(td);
-        }
-        const actions = document.createElement('td');
-        actions.append(
-          btn('+1', () => change(p.id, 1)),
-          btn('-1', () => change(p.id, -1)),
-          btn('Sil', () => remove(p.id))
-        );
-        tr.appendChild(actions);
-        rows.appendChild(tr);
+      setError();
+      try {
+        const [productData, low] = await Promise.all([
+          api('/api/products'),
+          api('/api/products/low-stock'),
+        ]);
+        products = productData;
+        renderSummary(low);
+        renderProducts();
+        setConnection(true);
+        document.getElementById('last-updated').textContent = new Intl.DateTimeFormat('tr-TR', {
+          hour: '2-digit',
+          minute: '2-digit',
+        }).format(new Date());
+      } catch (error) {
+        setConnection(false);
+        setError(error.message);
       }
     }
 
     async function change(id, delta) {
+      setError();
       try {
-        errorBox.textContent = '';
-        await api(`/api/products/${id}/stock`, { method: 'PATCH', body: JSON.stringify({ delta }) });
+        await api(`/api/products/${id}/stock`, {
+          method: 'PATCH',
+          body: JSON.stringify({ delta }),
+        });
         await load();
-      } catch (e) { errorBox.textContent = e.message; }
+      } catch (error) {
+        setError(error.message);
+      }
     }
 
-    async function remove(id) {
-      await api(`/api/products/${id}`, { method: 'DELETE' });
-      await load();
-    }
-
-    document.getElementById('add-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const f = new FormData(e.target);
+    async function remove(product) {
+      if (!window.confirm(`"${product.name}" ürününü silmek istiyor musun?`)) return;
+      setError();
       try {
-        errorBox.textContent = '';
+        await api(`/api/products/${product.id}`, { method: 'DELETE' });
+        await load();
+      } catch (error) {
+        setError(error.message);
+      }
+    }
+
+    document.getElementById('add-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      setError();
+      const form = event.currentTarget;
+      const submitButton = document.getElementById('submit-button');
+      const values = new FormData(form);
+      submitButton.disabled = true;
+      submitButton.textContent = 'Ürün ekleniyor...';
+
+      try {
         await api('/api/products', {
           method: 'POST',
           body: JSON.stringify({
-            name: f.get('name'),
-            sku: f.get('sku'),
-            price: Number(f.get('price')),
-            stock: Number(f.get('stock') || 0),
-            low_stock_threshold: Number(f.get('low_stock_threshold') || 5),
+            name: values.get('name'),
+            sku: values.get('sku'),
+            price: Number(values.get('price')),
+            stock: Number(values.get('stock') || 0),
+            low_stock_threshold: Number(values.get('low_stock_threshold') || 5),
           }),
         });
-        e.target.reset();
+        form.reset();
+        document.getElementById('product-stock').value = '0';
+        document.getElementById('product-threshold').value = '5';
         await load();
-      } catch (err) { errorBox.textContent = err.message; }
+      } catch (error) {
+        setError(error.message);
+      } finally {
+        submitButton.disabled = false;
+        submitButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Ürünü envantere ekle';
+      }
     });
 
+    searchInput.addEventListener('input', renderProducts);
+    document.getElementById('refresh-button').addEventListener('click', load);
     load();
   </script>
 </body>

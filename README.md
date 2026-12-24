@@ -41,6 +41,10 @@ npm start          # http://localhost:3000
 
 Ortam değişkenleri: `PORT` (varsayılan 3000), `DB_PATH` (varsayılan `./data/stock.db`).
 
+### Veritabanı ve kalıcılık
+
+Uygulama `better-sqlite3` ile SQLite veritabanına bağlanır; tablo uygulama başlarken oluşturulur. Veritabanı yolu `DB_PATH` ile ayarlanabilir. Canlı serviste bağlantı durumu `/health` üzerinden doğrulanabilir. Render ücretsiz servisi kalıcı disk kullanmadığı için yeniden dağıtım veya yeniden başlatma sonrasında SQLite dosyasındaki veriler korunmayabilir. Kalıcı üretim verisi için Render kalıcı diski veya yönetilen bir veritabanı gerekir; bu projede herkese açık bir veritabanı bağlantı adresi bulunmaz.
+
 ### Testler
 
 ```bash
@@ -87,5 +91,8 @@ curl http://localhost:3000/api/products/low-stock
 - Git Repository: https://github.com/gonulyarengokcul/stok-yonetimi
 - Kanban Board: https://github.com/users/gonulyarengokcul/projects/4
 - Cloud Application: https://stok-yonetimi.onrender.com (sağlık kontrolü: https://stok-yonetimi.onrender.com/health)
+- Database status: https://stok-yonetimi.onrender.com/health
+- Product API: https://stok-yonetimi.onrender.com/api/products
+- Low-stock products: https://stok-yonetimi.onrender.com/api/products/low-stock
 - CI/CD (GitHub Actions): https://github.com/gonulyarengokcul/stok-yonetimi/actions
 - Mimari dokümanı: [docs/architecture.md](docs/architecture.md)
